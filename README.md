@@ -32,6 +32,9 @@ npm run preview   # 빌드 결과 미리보기
 npm test          # vitest run (60 tests)
 ```
 
+검수용 내부 훅(일반 방문자에게 노출되지 않음): `/?smoke=1&smokeDevice=wasm&smokeDtype=q8` —
+UI의 모델 자리에 135M 검수 모델을 넣어 다운로드→생성→캐시 삭제 경로만 확인할 때 쓴다.
+
 ## 폴더
 
 ```
