@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <style>
+      @font-face {
+        font-family: "Pretendard";
+        font-weight: 400;
+        src: url("/fonts/Pretendard-Regular.woff2") format("woff2");
+      }
+      @font-face {
+        font-family: "Pretendard";
+        font-weight: 700;
+        src: url("/fonts/Pretendard-Bold.woff2") format("woff2");
+      }
+      @font-face {
+        font-family: "Pretendard";
+        font-weight: 900;
+        src: url("/fonts/Pretendard-Black.woff2") format("woff2");
+      }
+      * { box-sizing: border-box; margin: 0; padding: 0; }
+      body {
+        width: 1200px;
+        height: 630px;
+        overflow: hidden;
+        background:
+          radial-gradient(700px 380px at 8% -12%, rgba(198, 247, 90, 0.16), transparent 62%),
+          radial-gradient(620px 380px at 96% 4%, rgba(87, 224, 188, 0.10), transparent 62%),
+          #050805;
+        color: #f0f7ea;
+        font-family: "Pretendard", sans-serif;
+        position: relative;
+      }
+      .grid {
+        position: absolute;
+        inset: 0;
+        background-image:
+          linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px);
+        background-size: 64px 64px;
+        mask-image: linear-gradient(180deg, rgba(0,0,0,0.9), transparent 78%);
+      }
+      .wrap { position: relative; display: flex; height: 100%; padding: 58px 64px; gap: 40px; }
+      .left { width: 620px; display: flex; flex-direction: column; justify-content: center; }
+      .brand { display: flex; align-items: center; gap: 12px; }
+      .lock {
+        width: 44px; height: 44px; border-radius: 13px; background: #c6f75a;
+        display: flex; align-items: center; justify-content: center; color: #0a1206;
+      }
+      .brand b { font-size: 25px; font-weight: 900; letter-spacing: -0.02em; }
+      .brand span { font-size: 11px; letter-spacing: 0.28em; color: #6c7d69; font-weight: 700; margin-left: 2px; }
+      .tag {
+        margin-top: 34px; display: inline-flex; width: fit-content; align-items: center; gap: 9px;
+        border: 1px solid rgba(198,247,90,0.32); background: rgba(198,247,90,0.07);
+        color: #c6f75a; border-radius: 999px; padding: 9px 16px; font-size: 12px; font-weight: 900; letter-spacing: 0.14em;
+      }
+      .dot { width: 7px; height: 7px; border-radius: 99px; background: #c6f75a; }
+      h1 { margin-top: 22px; font-size: 62px; line-height: 1.1; font-weight: 900; letter-spacing: -0.04em; }
+      h1 em { color: #c6f75a; font-style: normal; }
+      p.sub { margin-top: 18px; font-size: 19px; line-height: 1.65; color: #a6b6a3; font-weight: 400; }
+      .stats { margin-top: 30px; display: flex; gap: 12px; }
+      .stat {
+        border: 1px solid rgba(255,255,255,0.09); background: rgba(255,255,255,0.025);
+        border-radius: 14px; padding: 12px 18px;
+      }
+      .stat b { display: block; font-size: 26px; font-weight: 900; color: #c6f75a; font-family: monospace; }
+      .stat span { font-size: 11px; color: #6c7d69; font-weight: 700; }
+      .right { flex: 1; display: flex; align-items: center; }
+      .card {
+        width: 100%; border: 1px solid rgba(255,255,255,0.09); background: rgba(12,18,13,0.92);
+        border-radius: 24px; padding: 26px 26px 22px; box-shadow: 0 30px 80px rgba(0,0,0,0.45);
+      }
+      .card .top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; }
+      .pill { font-size: 10px; font-weight: 900; letter-spacing: 0.18em; color: #6c7d69; }
+      .badge { font-size: 10px; font-weight: 800; color: #c6f75a; border: 1px solid rgba(198,247,90,0.3); border-radius: 999px; padding: 5px 9px; }
+      .msg { background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.07); border-radius: 16px; padding: 16px; }
+      .msg .who { font-size: 10px; color: #6c7d69; font-weight: 700; margin-bottom: 8px; }
+      .msg .line { font-size: 13px; line-height: 1.6; color: #dbe6d5; }
+      .msg .line s { text-decoration: none; background: rgba(198,247,90,0.10); color: #ddff9b; border-radius: 4px; padding: 1px 5px; font-family: monospace; font-size: 11px; }
+      .score { display: flex; align-items: center; justify-content: space-between; margin: 14px 2px 0; }
+      .score b { font-size: 30px; font-weight: 900; color: #c6f75a; font-family: monospace; }
+      .score span { font-size: 11px; color: #6c7d69; font-weight: 700; }
+      .bar { height: 7px; border-radius: 99px; background: rgba(255,255,255,0.08); margin-top: 8px; overflow: hidden; }
+      .bar i { display: block; height: 100%; width: 100%; background: #c6f75a; border-radius: 99px; }
+      .foot { position: absolute; left: 64px; right: 64px; bottom: 26px; display: flex; justify-content: space-between; font-size: 11px; color: #4d5a4b; }
+    </style>
+  </head>
+  <body>
+    <div class="grid"></div>
+    <div class="wrap">
+      <div class="left">
+        <div class="brand">
+          <div class="lock">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <rect x="4" y="10" width="16" height="10" rx="2.5" />
+              <path d="M8 10V7a4 4 0 0 1 8 0v3" />
+              <circle cx="12" cy="15" r="1.2" fill="currentColor" stroke="none" />
+            </svg>
+          </div>
+          <b>로컬비서</b><span>LOCALBISEO</span>
+        </div>
+        <div class="tag"><span class="dot"></span>LOCAL ONLY · NO UPLOAD</div>
+        <h1>민감한 이야기는<br /><em>내 브라우저에서</em> 끝내세요.</h1>
+        <p class="sub">회의록·고객 문의·계약 메모를 내 기기에서만 요약·마스킹.<br />설치 없이 0MB로 시작, 입력 전송 0바이트.</p>
+        <div class="stats">
+          <div class="stat"><b>0 MB</b><span>초기 다운로드</span></div>
+          <div class="stat"><b>0 B</b><span>입력 전송</span></div>
+          <div class="stat"><b>0 원</b><span>서버 비용</span></div>
+        </div>
+      </div>
+      <div class="right">
+        <div class="card">
+          <div class="top"><span class="pill">MASK PII · LOCAL</span><span class="badge">WebGPU</span></div>
+          <div class="msg">
+            <div class="who">붙여 넣은 문의</div>
+            <div class="line">김민수 고객님 010-2841-7732, 900412-1234567<br />카드 4111-1111-1111-1111 결제 요청</div>
+          </div>
+          <div class="msg" style="margin-top: 10px; border-color: rgba(198,247,90,0.25);">
+            <div class="who" style="color:#c6f75a">로컬에서 가린 결과 · 서버 전송 없음</div>
+            <div class="line">김민수 고객님 <s>[휴대폰 번호]</s>, <s>[주민등록번호]</s><br />카드 <s>[카드번호]</s> 결제 요청</div>
+          </div>
+          <div class="score"><b>위험 0/100</b><span>3건 가림 · 서버 전송 0B</span></div>
+          <div class="bar"><i></i></div>
+        </div>
+      </div>
+    </div>
+    <div class="foot">
+      <span>localai.trendtopichub.com</span>
+      <span>WebGPU local AI · 규칙 엔진 즉시 사용 · 모델은 한 번만</span>
+    </div>
+  </body>
+</html>

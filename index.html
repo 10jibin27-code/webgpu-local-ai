@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>로컬비서 — 브라우저 안에서만 돌아가는 오프라인 AI 비서</title>
+    <meta
+      name="description"
+      content="회의록·고객 문의·계약 메모를 서버에 올리지 마세요. 로컬비서는 WebGPU로 내 기기 안에서만 요약·개인정보 가리기·답장 다듬기를 처리합니다. 설치·로그인 없이 0MB로 시작하고, 입력 전송은 0바이트입니다."
+    />
+    <meta
+      name="keywords"
+      content="로컬 AI, 오프라인 AI, WebGPU, 브라우저 AI, 개인정보 가리기, AI 요약, 무료 AI, 프라이버시 AI, 로컬 LLM, transformers.js, Qwen2.5, 문서 요약, 메일 다듬기"
+    />
+    <meta name="robots" content="index,follow,max-image-preview:large" />
+    <meta name="author" content="트렌드토픽허브" />
+    <meta name="theme-color" content="#050805" />
+    <meta name="application-name" content="로컬비서" />
+    <meta name="google-adsense-account" content="ca-pub-2988340683154911" />
+
+    <link rel="canonical" href="https://localai.trendtopichub.com/" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/favicon.svg" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="ko_KR" />
+    <meta property="og:site_name" content="로컬비서" />
+    <meta property="og:title" content="로컬비서 — 민감한 이야기는 내 브라우저에서 끝내세요" />
+    <meta
+      property="og:description"
+      content="회의록·고객 문의·계약 메모를 서버로 보내지 않고, 내 기기에서만 요약·개인정보 가리기·답장 다듬기. 설치 없이 0MB로 시작, 입력 전송 0바이트."
+    />
+    <meta property="og:url" content="https://localai.trendtopichub.com/" />
+    <meta property="og:image" content="https://localai.trendtopichub.com/og-cover.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="로컬비서 — 브라우저 안에서만 돌아가는 AI 비서 화면" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="로컬비서 — 민감한 이야기는 내 브라우저에서 끝내세요" />
+    <meta
+      name="twitter:description"
+      content="서버·로그인·전송 없이 내 기기에서만 돌아가는 AI 비서. 개인정보 가리기·요약·답장 다듬기를 0MB로 바로."
+    />
+    <meta name="twitter:image" content="https://localai.trendtopichub.com/og-cover.png" />
+
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "WebApplication",
+            "name": "로컬비서 — 브라우저 로컬 AI 비서",
+            "url": "https://localai.trendtopichub.com/",
+            "applicationCategory": "ProductivityApplication",
+            "operatingSystem": "Web",
+            "browserRequirements": "WebGPU를 지원하는 최신 브라우저(Chrome·Edge·Safari 26+) 또는 WebAssembly",
+            "inLanguage": "ko-KR",
+            "isAccessibleForFree": true,
+            "description": "회의록·고객 문의·계약 메모를 내 기기 안에서만 요약하고 개인정보를 가리는 무료 웹앱. 모델 다운로드 없이 규칙 엔진으로 즉시 시작하며, AI 모델은 WebGPU로 브라우저에서 실행됩니다. 입력을 외부로 전송하지 않습니다.",
+            "offers": { "@type": "Offer", "price": "0", "priceCurrency": "KRW" },
+            "featureList": [
+              "개인정보(주민번호·전화·카드·계좌·주소) 가리기",
+              "긴 문서·회의록 추출 요약",
+              "메일·답장 말투 다듬기",
+              "SQL·코드 위험 점검",
+              "회의 액션 아이템 정리",
+              "WebGPU 로컬 LLM(Qwen2.5 0.5B/1.5B)",
+              "대화 Markdown/TXT 내보내기",
+              "네트워크 0바이트 모니터"
+            ],
+            "publisher": {
+              "@type": "Organization",
+              "name": "트렌드토픽허브",
+              "url": "https://trendtopichub.com/"
+            }
+          },
+          {
+            "@type": "FAQPage",
+            "mainEntity": [
+              {
+                "@type": "Question",
+                "name": "정말 서버로 아무것도 안 보내나요?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "입력·대화를 실어 보내는 요청을 만들지 않습니다. 화면의 모니터가 페이지를 연 뒤 본문 요청을 세어 0바이트인지 보여 줍니다. 모델 파일은 Hugging Face에서 받기만 하고, 광고 스크립트는 Google에 광고를 요청합니다."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "WebGPU가 없으면 쓸 수 없나요?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "아닙니다. WebGPU가 없어도 모델 다운로드 없이 개인정보 가리기·요약·답장 다듬기·SQL 점검·회의록 정리를 바로 쓸 수 있습니다. 데스크톱에서는 CPU(WASM) 모드로 소형 모델을 직접 켤 수도 있습니다."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "모델 다운로드는 얼마나 걸리나요?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "초경량 0.5B는 약 483MB, 균형 1.5B는 약 1.22GB입니다. 회선에 따라 1~10분이며 한 번 받으면 브라우저 캐시에 남습니다."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "무료인가요?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "무료입니다. 서버가 없어 비용이 거의 들지 않고, 운영비는 Google AdSense 광고가 일부를 부담합니다. 광고 차단기를 써도 모든 기능을 쓸 수 있습니다."
+                }
+              }
+            ]
+          }
+        ]
+      }
+    </script>
+
+    <script>
+      // 광고는 실제 배포 도메인에서만 부른다. 로컬 검수에서는 요청 자체를 만들지 않는다.
+      (function () {
+        var host = location.hostname
+        var live = host === 'localai.trendtopichub.com' || host.endsWith('.vercel.app')
+        if (!live) return
+        var s = document.createElement('script')
+        s.async = true
+        s.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2988340683154911'
+        s.crossOrigin = 'anonymous'
+        document.head.appendChild(s)
+      })()
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <noscript>
+      <p style="padding: 24px; font-family: sans-serif">
+        로컬비서는 브라우저에서 직접 실행되는 도구입니다. JavaScript를 켜 주세요.
+      </p>
+    </noscript>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
