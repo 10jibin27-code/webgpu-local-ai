@@ -35,6 +35,12 @@ export default function EnginePanel(props: Props) {
   )
   const [confirmDelete, setConfirmDelete] = useState(false)
   const badge = gpuLabel(gpu)
+  const cpuMode = settings.forceCpu || (!gpu.supported && (settings.allowWasm || gpu.mobile))
+  const sizeLabel = (key: ModelKey) => {
+    const spec = MODELS[key]
+    if (spec.key === 'rules') return spec.short
+    return cpuMode ? `${spec.wasmSizeMb}MB` : spec.short
+  }
 
   const selectDisabled = (key: ModelKey): { disabled: boolean; note?: string } => {
     if (key === 'rules') return { disabled: false }
@@ -43,8 +49,14 @@ export default function EnginePanel(props: Props) {
       if (gpu.mobile) return { disabled: true, note: '모바일은 WebGPU가 필요해요' }
       if (!settings.allowWasm && !settings.forceCpu) return { disabled: true, note: '아래 CPU 모드를 켜면 실행할 수 있어요' }
     }
+    if (gpu.supported && !gpu.supportsF16 && gpu.mobile) {
+      return { disabled: true, note: '이 브라우저 GPU는 f16을 지원하지 않아요' }
+    }
     if (key === 'qwen15' && (gpu.deviceMemoryGb ?? 8) < 6) {
       return { disabled: true, note: '기기 메모리가 부족할 수 있어요' }
+    }
+    if (gpu.deviceMemoryGb && gpu.deviceMemoryGb < 4) {
+      return { disabled: false, note: '기기 메모리 4GB 미만 — 실행이 중단될 수 있어요' }
     }
     return { disabled: false }
   }
@@ -153,7 +165,7 @@ export default function EnginePanel(props: Props) {
                         </span>
                       ) : null}
                       <span className="mono rounded-full bg-white/[0.06] px-1.5 py-0.5 text-[9.5px] font-bold text-mist">
-                        {spec.short}
+                        {sizeLabel(key)}
                       </span>
                     </span>
                   </div>
@@ -176,7 +188,7 @@ export default function EnginePanel(props: Props) {
               disabled={selectDisabled(settings.model).disabled}
               className="btn-lime w-full"
             >
-              {cached[settings.model] ? '저장된 모델 켜기' : `받아서 켜기 · ${MODELS[settings.model].short}`}
+              {cached[settings.model] ? '저장된 모델 켜기' : `받아서 켜기 · ${sizeLabel(settings.model)}`}
             </button>
           ) : null}
 
@@ -196,7 +208,7 @@ export default function EnginePanel(props: Props) {
 
           {gpu.supported && !gpu.supportsF16 && !settings.forceCpu ? (
             <p className="rounded-xl border border-amber/25 bg-amber/[0.06] px-3 py-2 text-[10px] leading-relaxed text-amber/90">
-              이 GPU는 shader-f16을 지원하지 않습니다. 모델 실행이 실패하면 CPU 모드를 켜세요.
+              이 GPU는 shader-f16을 지원하지 않습니다.{gpu.mobile ? ' 규칙 모드를 권장합니다.' : ' 모델 실행이 실패하면 CPU 모드를 켜세요.'}
             </p>
           ) : null}
 

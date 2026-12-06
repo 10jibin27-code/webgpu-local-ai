@@ -11,6 +11,8 @@ export interface ModelSpec {
   dtype: 'q4f16' | 'q8'
   /** 대표 가중치 파일 크기 (MB, HF 파일 메타데이터 기준) */
   sizeMb: number
+  /** CPU(WASM, q8)로 실행할 때의 대략 크기 */
+  wasmSizeMb: number
   device: 'none' | 'webgpu'
   minRamGb: number
   mobileOk: boolean
@@ -27,6 +29,7 @@ export const MODELS: Record<ModelKey, ModelSpec> = {
     hfId: null,
     dtype: 'q8',
     sizeMb: 0,
+    wasmSizeMb: 0,
     device: 'none',
     minRamGb: 0,
     mobileOk: true,
@@ -41,6 +44,7 @@ export const MODELS: Record<ModelKey, ModelSpec> = {
     hfId: 'onnx-community/Qwen2.5-0.5B-Instruct',
     dtype: 'q4f16',
     sizeMb: 483,
+    wasmSizeMb: 512,
     device: 'webgpu',
     minRamGb: 4,
     mobileOk: true,
@@ -55,6 +59,7 @@ export const MODELS: Record<ModelKey, ModelSpec> = {
     hfId: 'onnx-community/Qwen2.5-1.5B-Instruct',
     dtype: 'q4f16',
     sizeMb: 1222,
+    wasmSizeMb: 1579,
     device: 'webgpu',
     minRamGb: 8,
     mobileOk: false,
