@@ -33,6 +33,11 @@ describe('SQL 도우미', () => {
     expect(del.findings.some((finding) => finding.severity === 'danger')).toBe(true)
   })
 
+  it('여러 문장 중 WHERE 없는 UPDATE를 찾아낸다', () => {
+    const review = reviewInput("select id from orders;\nupdate orders set status = 'shipped';")
+    expect(review.findings.some((finding) => finding.severity === 'danger')).toBe(true)
+  })
+
   it('NULL 비교와 앞쪽 와일드카드를 짚는다', () => {
     const review = reviewInput("select id from users where name like '%kim%' and deleted_at = null")
     const messages = review.findings.map((finding) => finding.message).join(' ')

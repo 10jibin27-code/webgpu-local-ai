@@ -28,12 +28,13 @@ const SUMMARY_SAMPLE = `12월 6일 주간 운영 회의 메모.
 
 const EMAIL_SAMPLE = `안녕하세요 대표님, 어제 보내주신 견적서 잘 받았어요. 근데 배송비가 좀 비싼 것 같아요. 다음주까지 조정 가능한지 확인 부탁드려요. 그리고 설치 일정도 같이 알려주시면 좋겠어요.`
 
-const CODE_SAMPLE = `select * from orders o, users u where o.user_id = u.id and u.created_at like '%2026%'
+const CODE_SAMPLE = `select * from orders o, users u
+where o.user_id = u.id and u.created_at like '%2026%';
 
-update orders set status = 'shipped' where id = 1024;
+update orders set status = 'shipped';
 
-const API_KEY = "sk-live-9f8a7b6c5d4e3f2a1b0c"; // TODO: env로 옮기기
-if (user.id == currentId) { console.log("same user", user.email); }`
+-- 배송지 변경 요청 (대상 1건)
+update orders set address = '서울 성동구 성수일로 12-3' where id = 1024;`
 
 const MEETING_SAMPLE = `런칭 준비 회의 (12월 6일)
 이서연: 랜딩 페이지 카피는 12월 9일까지 확정하기로 했습니다.

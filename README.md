@@ -29,7 +29,7 @@ npm install
 npm run dev       # http://127.0.0.1:5173
 npm run build     # tsc -b && vite build
 npm run preview   # 빌드 결과 미리보기
-npm test          # vitest run (59 tests)
+npm test          # vitest run (60 tests)
 ```
 
 ## 폴더
@@ -53,6 +53,7 @@ src/
   components/     # EnginePanel · ChatPanel · PrivacyMonitor · Markdown · AdSlot · Layout
   pages/          # Home · About · Privacy · Terms · NotFound
 public/
+  sw.js           # 서비스 워커: 앱 껍데기·폰트·ORT 런타임 캐시 → 오프라인 재방문
   ort/            # ONNX Runtime Web wasm (jsep + asyncify, 자체 호스팅)
   fonts/          # Pretendard 400/700/900
   og-cover.png    # 1200×630
@@ -86,8 +87,8 @@ scripts/
 
 ## 검수 결과 (2026-12-06)
 
-- `npm run build` 통과 (tsc + vite). dist 81MB 중 첫 로딩 JS 362KB(gzip 118KB) + CSS 45KB(gzip 8KB).
-- `npm test` **59 tests 통과** — 마스킹 12, 요약 7, 메일 8, SQL/코드 9, 회의록 10, 라우팅 6, 내보내기 4, 도메인 분류 3.
+- `npm run build` 통과 (tsc + vite). dist 81MB 중 첫 로딩 JS 365KB(gzip 119KB) + CSS 45KB(gzip 8KB).
+- `npm test` **60 tests 통과** — 마스킹 12, 요약 7, 메일 8, SQL/코드 10, 회의록 10, 라우팅 6, 내보내기 4, 도메인 분류 3.
 - **Playwright 실브라우저** 데스크톱 1280×800 / 모바일 390×844
   - WebGPU 어댑터 진단(`google · swiftshader`, shader-f16 없음)과 폴백 안내 표시
   - 개인정보 가리기(6건: 휴대폰·주민번호·카드·이메일·주소·이름) → 안전 점수 0/100
@@ -125,3 +126,4 @@ scripts/
 - WASM 실행은 매우 느리다(검수: 135M 모델 40토큰 ≈ 160초, 첫 토큰 전 메인 스레드 정지).
   실제 사용은 WebGPU를 권장하고, WASM은 짧은 작업·비상용으로만 안내한다.
 - 모바일 Safari/Chrome의 WebGPU·저장소 정책은 기기·OS 버전에 따라 다르다. 실기기 확인 필요.
+- 오프라인 재방문은 ‘한 번 방문한 뒤’부터다. 첫 방문·모델 다운로드·광고에는 인터넷이 필요하다.

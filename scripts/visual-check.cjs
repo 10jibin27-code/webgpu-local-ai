@@ -200,7 +200,7 @@ async function runDesktop(browser) {
   await page.addStyleTag({ content: 'header{position:relative !important}' })
   await page.evaluate(() => window.scrollTo(0, 0))
   await sleep(800)
-  await page.screenshot({ path: `${OUT}/desktop-14-full.png`, fullPage: true })
+  await page.screenshot({ path: `${OUT}/desktop-14-full.png`, fullPage: true, animations: 'disabled' })
 
   // 10) 정책 페이지
   for (const [name, slug] of [
@@ -213,6 +213,42 @@ async function runDesktop(browser) {
   }
 
   console.log('desktop console errors:', errors.length ? errors : 'none')
+  await context.close()
+  return errors
+}
+
+async function runOffline(browser) {
+  const context = await browser.newContext({ viewport: { width: 1280, height: 800 }, locale: 'ko-KR' })
+  const page = await context.newPage()
+  const errors = []
+  page.on('console', (msg) => {
+    if (msg.type() === 'error') errors.push(msg.text().slice(0, 200))
+  })
+  await page.goto(`${BASE}/`, { waitUntil: 'networkidle' })
+  await page.waitForFunction(() => navigator.serviceWorker && navigator.serviceWorker.ready, null, { timeout: 20000 })
+  await sleep(1800)
+  const cached = await page.evaluate(async () => {
+    const names = await caches.keys()
+    let count = 0
+    for (const name of names) {
+      if (!name.startsWith('localbiseo-')) continue
+      const cache = await caches.open(name)
+      count += (await cache.keys()).length
+    }
+    return { names, count }
+  })
+  console.log('service worker cache:', cached)
+  await context.setOffline(true)
+  let offlineOk = false
+  try {
+    await page.reload({ waitUntil: 'domcontentloaded', timeout: 20000 })
+    offlineOk = await page.getByRole('heading', { level: 1 }).first().isVisible()
+    await page.screenshot({ path: `${OUT}/desktop-17-offline.png` })
+  } catch (error) {
+    console.log('offline reload failed:', String(error).slice(0, 160))
+  }
+  await context.setOffline(false)
+  console.log('offline reload served app:', offlineOk)
   await context.close()
   return errors
 }
@@ -238,7 +274,7 @@ async function runMobile(browser) {
   await page.screenshot({ path: `${OUT}/mobile-01-home.png` })
   await page.addStyleTag({ content: 'header{position:relative !important}' })
   await sleep(1200)
-  await page.screenshot({ path: `${OUT}/mobile-02-full.png`, fullPage: true })
+  console.log('h1 count:', await page.locator('h1').count())
 
   const overflow = await page.evaluate(() => ({
     scrollWidth: document.documentElement.scrollWidth,
@@ -262,7 +298,6 @@ async function runMobile(browser) {
   await sleep(700)
   await page.screenshot({ path: `${OUT}/mobile-05-mask.png` })
 
-  await page.screenshot({ path: `${OUT}/mobile-06-fullpage.png`, fullPage: true })
   console.log('mobile console errors:', errors.length ? errors : 'none')
   await context.close()
   return errors
@@ -295,9 +330,10 @@ async function runMobile(browser) {
       ],
     })
     const desktopErrors = await runDesktop(browser)
+    const offlineErrors = await runOffline(browser)
     const mobileErrors = await runMobile(browser)
     await browser.close()
-    const total = desktopErrors.length + mobileErrors.length
+    const total = desktopErrors.length + offlineErrors.length + mobileErrors.length
     console.log(`TOTAL console errors: ${total}`)
     if (total) process.exitCode = 1
   } finally {

@@ -44,7 +44,7 @@ export default function About() {
           <h2 className="text-[15px] font-black text-cream">검증한 것 / 못 한 것</h2>
           <ul className="mt-2 list-disc space-y-1.5 pl-5">
             <li>빌드·단위 테스트·데스크톱(1280×800)·모바일(390×844) 실제 브라우저 렌더링과 콘솔 오류 0건을 확인했습니다.</li>
-            <li>실제 ONNX 모델을 브라우저에서 내려받아 생성하는 경로를 검수했습니다.</li>
+            <li>실제 ONNX 모델(검수용 135M)로 내려받기→스트리밍 생성→내보내기→캐시 삭제 경로를 검수했습니다. Qwen 0.5B/1.5B의 실기기 실행은 배포 후 확인이 필요합니다.</li>
             <li>모든 GPU·브라우저·기기에서의 속도와 정확도는 보장하지 않습니다. iPhone·Safari는 실기기 확인이 더 필요합니다.</li>
             <li>규칙 기반 마스킹은 정해진 형식만 잡습니다. 이름·얼굴·첨부파일은 직접 확인해야 합니다.</li>
           </ul>

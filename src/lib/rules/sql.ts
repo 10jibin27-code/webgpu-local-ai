@@ -68,19 +68,24 @@ function reviewSql(sql: string): SqlFindingsOnly {
       hint: 'SELECT id, name, created_at 처럼 열을 적어 주세요.',
     })
   }
-  if (/^\s*update\b/.test(lower) && !/\bwhere\b/.test(lower)) {
-    findings.push({
-      severity: 'danger',
-      message: 'WHERE 없는 UPDATE 입니다. 테이블의 모든 행이 바뀔 수 있어요.',
-      hint: 'WHERE id = ? 같은 조건을 먼저 붙이고, 실행 전에 같은 조건으로 SELECT 해 보세요.',
-    })
-  }
-  if (/^\s*delete\b/.test(lower) && !/\bwhere\b/.test(lower)) {
-    findings.push({
-      severity: 'danger',
-      message: 'WHERE 없는 DELETE 입니다. 테이블 전체가 지워질 수 있어요.',
-      hint: '지울 행을 SELECT로 먼저 확인하고, 트랜잭션 안에서 실행하세요.',
-    })
+  // 여러 문장이 한 번에 붙여 넣어질 수 있으므로 문장 단위로 위험한 UPDATE/DELETE를 찾는다.
+  const statements = sql.split(';').map((statement) => statement.trim()).filter(Boolean)
+  for (const statement of statements) {
+    const body = statement.toLowerCase()
+    if (/^update\b/.test(body) && !/\bwhere\b/.test(body)) {
+      findings.push({
+        severity: 'danger',
+        message: 'WHERE 없는 UPDATE 입니다. 테이블의 모든 행이 바뀔 수 있어요.',
+        hint: 'WHERE id = ? 같은 조건을 먼저 붙이고, 실행 전에 같은 조건으로 SELECT 해 보세요.',
+      })
+    }
+    if (/^delete\b/.test(body) && !/\bwhere\b/.test(body)) {
+      findings.push({
+        severity: 'danger',
+        message: 'WHERE 없는 DELETE 입니다. 테이블 전체가 지워질 수 있어요.',
+        hint: '지울 행을 SELECT로 먼저 확인하고, 트랜잭션 안에서 실행하세요.',
+      })
+    }
   }
   if (/\bdrop\s+table\b|\btruncate\b/.test(lower)) {
     findings.push({
@@ -157,11 +162,15 @@ function explainSql(sql: string): { explanation: string[]; tables: string[] } {
   if (order) lines.push(`ORDER BY: ${order.trim()} 순서로 정렬합니다.`)
   const limit = sql.match(/\blimit\s+(\d+)/i)?.[1]
   if (limit) lines.push(`LIMIT: 앞에서 ${limit}행만 반환합니다.`)
-  if (/^\s*(update|delete)/i.test(sql)) {
+  if (/\b(update|delete)\b/i.test(sql)) {
+    const risky = sql
+      .split(';')
+      .map((statement) => statement.trim().toLowerCase())
+      .some((statement) => /^(update|delete)\b/.test(statement) && !/\bwhere\b/.test(statement))
     lines.push(
-      /\bwhere\b/i.test(sql)
-        ? 'WHERE 조건에 걸린 행만 바뀝니다. 실행 전에 같은 조건으로 SELECT 해 보세요.'
-        : '⚠ WHERE가 없어 테이블 전체에 적용됩니다.',
+      risky
+        ? '⚠ WHERE가 없는 UPDATE/DELETE가 있어 테이블 전체에 적용될 수 있습니다.'
+        : 'WHERE 조건에 걸린 행만 바뀝니다. 실행 전에 같은 조건으로 SELECT 해 보세요.',
     )
   }
   if (!lines.length) lines.push('SQL 문법으로 인식하지 못했어요. SELECT/UPDATE 같은 첫 단어를 확인해 주세요.')
@@ -243,7 +252,10 @@ export function reviewInput(input: string): SqlReview {
 export function describeReview(review: SqlReview): string {
   if (!review.formatted) return review.explanation.join('\n')
   const badge = { danger: '위험', warn: '주의', info: '참고' } as const
-  const findings = review.findings.map(
+  const order = { danger: 0, warn: 1, info: 2 } as const
+  const findings = [...review.findings]
+    .sort((a, b) => order[a.severity] - order[b.severity])
+    .map(
     (finding) =>
       `• **${badge[finding.severity]}** ${finding.message}${finding.hint ? `\n  → ${finding.hint}` : ''}`,
   )
