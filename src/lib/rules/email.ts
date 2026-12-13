@@ -56,6 +56,21 @@ const CONCISE_RULES: Array<[RegExp, string]> = [
 
 const FILLERS = /(^|\s)(?:음+|어+|그+음?|약간|좀|진짜|되게|엄청|그니까|뭐랄까|이제|막)(?=\s|[,.!?]|$)/g
 
+/** 제목이 접속사로 시작하지 않도록 앞머리를 덜어 낸다. */
+const LEADING_CONNECTIVE =
+  /^(?:그런데|그리고|그러나|그래서|그러면|그럼|하지만|다만|근데|또한|따라서|그러니까|참고로|추가로|우선|일단|아무튼|혹시|실례지만|말씀드리면|그건 그렇고)[\s,，:：·]+/
+
+export function stripLeadingConnective(text: string): string {
+  let next = text.trim()
+  // '다만, 그리고'처럼 여러 개가 겹쳐도 모두 덜어 낸다.
+  for (let guard = 0; guard < 4; guard += 1) {
+    const stripped = next.replace(LEADING_CONNECTIVE, '').trim()
+    if (stripped === next) break
+    next = stripped
+  }
+  return next
+}
+
 function removeFillers(text: string): { text: string; removed: number } {
   let removed = 0
   const next = text.replace(FILLERS, (_match, lead: string) => {
@@ -122,10 +137,10 @@ export function polishEmail(input: string, options: { tone?: EmailTone } = {}): 
   body = tidy(body)
 
   const firstSentence = splitSentences(body).find((s) => !/^(안녕하세요|안녕하십니까)/.test(s)) ?? body
-  const topic = truncate(
+  const cleanedFirst = stripLeadingConnective(
     firstSentence.replace(/(부탁드립니다|주시기 바랍니다|확인해|검토해).*$/, '').trim(),
-    32,
-  )
+  ).replace(/[.。!?]+\s*$/, '')
+  const topic = truncate(cleanedFirst, 32)
   const subjects = [
     `${topic || '요청 사항'} 관련 요청드립니다`,
     `[요청] ${topic || '확인 부탁드립니다'}`,

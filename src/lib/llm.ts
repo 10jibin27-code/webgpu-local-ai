@@ -124,7 +124,13 @@ export async function loadModel(spec: ModelSpec, options: LoadOptions): Promise<
     const { pipeline } = await getLib()
     await disposeCurrent()
     const dtype = options.override?.dtype ?? options.dtypeOverride ?? (options.device === 'wasm' ? 'q8' : spec.dtype)
-    options.onProgress({ percent: 0, loadedMb: 0, totalMb: spec.sizeMb, file: '준비', phase: 'init' })
+    options.onProgress({
+      percent: 0,
+      loadedMb: 0,
+      totalMb: options.override?.sizeMb ?? (options.device === 'wasm' ? spec.wasmDownloadMb : spec.downloadMb),
+      file: '준비',
+      phase: 'init',
+    })
     const pipe = await pipeline('text-generation', hfId, {
       device: options.device,
       dtype,

@@ -38,9 +38,10 @@ export default function Privacy() {
         <section>
           <h2 className="text-[15px] font-black text-cream">3. 모델 파일 내려받기</h2>
           <p className="mt-2">
-            AI 모델을 처음 켤 때 huggingface.co에서 모델 가중치(약 483MB 또는 1.22GB)와 토크나이저를
-            내려받습니다. 이때 Hugging Face는 접속 IP·브라우저 정보·요청한 모델명 등 일반적인 서버
-            로그를 남길 수 있으며, 이는 Hugging Face의 개인정보처리방침을 따릅니다. 내려받는 요청에는
+            AI 모델을 처음 켤 때 huggingface.co에서 모델 가중치(0.5B 483MB · 1.5B 1.22GB)와
+            토크나이저·설정 파일(약 7MB)을 내려받아 합계 약 490MB 또는 1.23GB가 됩니다. 이때 Hugging
+            Face는 접속 IP·브라우저 정보·요청한 모델명 등 일반적인 서버 로그를 남길 수 있으며, 이는
+            Hugging Face의 개인정보처리방침을 따릅니다. 내려받는 요청에는
             대화 내용이 포함되지 않습니다. WASM 실행 파일은 이 사이트의 도메인에서만 받습니다.
           </p>
         </section>

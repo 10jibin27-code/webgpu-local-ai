@@ -37,7 +37,7 @@ const HOW = [
   {
     step: '02',
     title: '모델은 원할 때 한 번만',
-    body: '0.5B(483MB)·1.5B(1.22GB) 중 고른 모델을 huggingface.co에서 받아 브라우저에 저장합니다.',
+    body: '0.5B(내려받기 490MB)·1.5B(1.23GB) 중 고른 모델을 huggingface.co에서 받아 브라우저에 저장합니다. 가중치만 483MB·1.22GB이고, 표시 크기는 토크나이저·설정 파일을 더한 합계입니다.',
   },
   {
     step: '03',
@@ -73,7 +73,7 @@ const FAQ = [
   },
   {
     q: '모델을 받으면 얼마나 걸리나요?',
-    a: '초경량 0.5B는 약 483MB, 균형 1.5B는 약 1.22GB입니다. 회선에 따라 1~10분이며, 한 번 받으면 캐시에 남아 다음부터는 바로 켜집니다. 모바일 데이터에서는 Wi-Fi를 권합니다.',
+    a: '초경량 0.5B는 가중치 483MB에 토크나이저·설정 파일(약 7MB)을 더해 내려받기 약 490MB, 균형 1.5B는 가중치 1.22GB로 합계 약 1.23GB입니다. 화면의 진행 게이지 전체 크기도 같은 합계 기준이라 라디오에 적힌 숫자와 일치합니다. 회선에 따라 1~10분이며, 한 번 받으면 캐시에 남아 다음부터는 바로 켜집니다. 모바일 데이터에서는 Wi-Fi를 권합니다.',
   },
   {
     q: '대화 기록은 어디에 저장되나요?',
@@ -160,6 +160,22 @@ export default function Home() {
   useEffect(() => {
     refreshCacheState()
   }, [refreshCacheState, loadedKey, deleting])
+
+  // 내려받는 동안 저장소 사용량은 브라우저 집계가 늦게 갱신된다. 그래도 몇 초마다 다시 물어
+  // '0MB'로 멈춰 보이는 시간을 줄인다. (집계 자체가 늦으면 완료 후에 바뀐다.)
+  useEffect(() => {
+    if (!loadingModel) return
+    let alive = true
+    const id = window.setInterval(() => {
+      estimateStorage().then((value) => {
+        if (alive && value) setStorage(value)
+      })
+    }, 2000)
+    return () => {
+      alive = false
+      window.clearInterval(id)
+    }
+  }, [loadingModel])
 
   const ruleOptions: RuleOptions = {
     level: settings.maskLevel,
@@ -329,7 +345,13 @@ export default function Home() {
             sizeMb: smokeDtype === 'q8' ? 137 : 182,
           }
         : undefined
-      setProgress({ percent: 0, loadedMb: 0, totalMb: override?.sizeMb ?? spec.sizeMb, file: '준비', phase: 'init' })
+      setProgress({
+        percent: 0,
+        loadedMb: 0,
+        totalMb: override?.sizeMb ?? (device === 'wasm' ? spec.wasmDownloadMb : spec.downloadMb),
+        file: '준비',
+        phase: 'init',
+      })
       try {
         await loadModel(spec, { device, onProgress: setProgress, override })
         setLoadedKey(key)
@@ -339,7 +361,13 @@ export default function Home() {
         const message = firstError instanceof Error ? firstError.message : String(firstError)
         if (device === 'webgpu' && !gpu.mobile) {
           try {
-            setProgress({ percent: 0, loadedMb: 0, totalMb: spec.sizeMb, file: 'CPU로 재시도', phase: 'init' })
+            setProgress({
+              percent: 0,
+              loadedMb: 0,
+              totalMb: spec.wasmDownloadMb,
+              file: 'CPU로 재시도',
+              phase: 'init',
+            })
             await loadModel(spec, { device: 'wasm', onProgress: setProgress })
             setLoadedKey(key)
             setSettings((prev) => ({ ...prev, model: key }))
@@ -428,7 +456,7 @@ export default function Home() {
               </a>
             </div>
             <p className="mt-3 text-[10.5px] leading-relaxed text-dim">
-              체험은 모델 다운로드 없이 0MB로 시작합니다. AI 모델은 원할 때만 483MB부터.
+              체험은 모델 다운로드 없이 0MB로 시작합니다. AI 모델은 원할 때만 490MB부터(가중치 483MB).
             </p>
 
             <dl className="mt-7 grid max-w-[520px] grid-cols-3 gap-2">

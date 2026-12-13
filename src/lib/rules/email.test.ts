@@ -32,6 +32,22 @@ describe('polishEmail', () => {
     expect(result.subjects[0].length).toBeGreaterThan(4)
   })
 
+  it('제목 후보가 접속사로 시작하지 않는다', () => {
+    const result = polishEmail('근데 배송비가 좀 비싼 것 같아요. 다음주까지 조정 가능한지 확인 부탁드려요.')
+    for (const subject of result.subjects) {
+      expect(subject.startsWith('다만')).toBe(false)
+      expect(subject.startsWith('그리고')).toBe(false)
+      expect(subject.startsWith('근데')).toBe(false)
+      expect(subject.startsWith('그런데')).toBe(false)
+    }
+    expect(result.subjects[0]).toContain('배송비')
+  })
+
+  it('접속사만 있으면 기본 제목으로 물러난다', () => {
+    const result = polishEmail('다만, 부탁드려요.')
+    expect(result.subjects[0]).toBe('요청 사항 관련 요청드립니다')
+  })
+
   it('간결 모드는 더 짧고 담백하다', () => {
     const formal = polishEmail('확인 부탁드려요')
     const concise = polishEmail('확인 부탁드려요', { tone: 'concise' })

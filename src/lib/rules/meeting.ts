@@ -89,6 +89,23 @@ export function findOwner(text: string): string | undefined {
 const ACTION_HINT = /(하기로|하기로 했|해야|예정|까지|마감|준비|확인 필요|확인해|요청|부탁|전달|공유|정리해|제출|작성|보내|연락)/
 const DONE_HINT = /(완료|마쳤|끝났|보냈습니다|제출했습니다)/
 
+/** 회의록 제목·헤더 줄 — '런칭 준비 회의 (12월 6일)' 같은 줄은 할 일이 아니다. */
+const HEADING_TAIL = /(?:회의|미팅|회의록|킥오프|워크숍|워크샵|데일리|스탠드업|세미나|인터뷰|안건|참석자|브레인스토밍|리뷰|회고)\s*(?:\([^)]*\)|\[[^\]]*\])?\s*$/
+const DEADLINE_HINT = /(까지|하기로|해야|부탁|요청|마감|제출|공유)/
+
+export function isHeadingLine(line: string): boolean {
+  const clean = line.trim()
+  if (!clean || clean.length > 40) return false
+  // 문장부호로 끝나는 말은 본문이다.
+  if (/[.。!?]$/.test(clean)) return false
+  // 마감·요청 말이 있으면 헤더가 아니라 할 일 문장이다.
+  if (DEADLINE_HINT.test(clean)) return false
+  if (HEADING_TAIL.test(clean)) return true
+  // 날짜만 있는 줄: '12월 6일 (토)', '2026-12-06'
+  if (/^(?:\d{4}[.\-/]\s*)?\d{1,2}\s*[.월\-/]\s*\d{1,2}\s*일?(?:\s*\([일월화수목금토]+\))?$/.test(clean)) return true
+  return false
+}
+
 export function extractMeeting(input: string, base = new Date()): MeetingResult {
   const text = input.trim()
   const pieces = [
@@ -103,6 +120,7 @@ export function extractMeeting(input: string, base = new Date()): MeetingResult 
   for (const piece of pieces) {
     const clean = piece.replace(/^[-•*→]\s*/, '')
     if (seen.has(clean)) continue
+    if (isHeadingLine(clean)) continue
     if (ACTION_HINT.test(clean) && !DONE_HINT.test(clean)) {
       seen.add(clean)
       actions.push({

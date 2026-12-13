@@ -30,7 +30,9 @@ export default function About() {
           <p className="mt-2">
             React + TypeScript + Vite로 만든 정적 웹앱입니다. AI 실행은{' '}
             <strong className="text-cream">transformers.js v4</strong>와 ONNX Runtime Web을 쓰고, 모델은
-            한국어를 지원하는 Qwen2.5 Instruct 0.5B(q4f16, 약 483MB)·1.5B(q4f16, 약 1.22GB)를 씁니다.
+            한국어를 지원하는 Qwen2.5 Instruct 0.5B(q4f16, 가중치 483MB · 내려받기 약 490MB)·1.5B(q4f16,
+            가중치 1.22GB · 내려받기 약 1.23GB)를 씁니다. 표시 크기는 토크나이저·설정 파일을 더한 합계로,
+            진행 게이지와 같은 기준입니다.
             모델 가중치는 Apache-2.0 라이선스로 배포됩니다. 규칙 엔진은 정규식·휴리스틱으로 직접
             구현했고, 단위 테스트로 검증합니다.
           </p>

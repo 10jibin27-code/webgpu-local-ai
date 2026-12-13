@@ -59,7 +59,7 @@ export const PRESETS: Record<PresetId, Preset> = {
     label: '개인정보 가리기',
     emoji: '🕶️',
     chip: '개인정보 가리기',
-    hint: '주민번호·전화·카드·계좌·주소를 찾아 [라벨]로 바꿉니다.',
+    hint: '주민번호·전화·카드·계좌·주소를 찾아 [라벨]로 바꿉니다. 이름은 라벨·호칭이 붙었을 때만 가려요.',
     placeholder: '가릴 문서를 붙여 넣으세요. 예: 상담 메모, 계약서 일부, 고객 문의',
     sample: MASK_SAMPLE,
     instruction:

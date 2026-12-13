@@ -36,6 +36,23 @@ describe('findOwner', () => {
 })
 
 describe('extractMeeting', () => {
+  it('회의 제목·헤더 줄은 액션 아이템에서 제외한다', () => {
+    const result = extractMeeting('런칭 준비 회의 (12월 6일)\n배포는 내일까지 준비해 주세요.', BASE)
+    expect(result.actions.some((action) => action.text.includes('런칭 준비 회의'))).toBe(false)
+    expect(result.actions.some((action) => action.text.includes('배포'))).toBe(true)
+  })
+
+  it('날짜만 있는 줄도 액션 아이템이 아니다', () => {
+    const result = extractMeeting('2026-12-06\n12월 7일 (일)\n기획안은 12월 8일까지 정리해 주세요.', BASE)
+    expect(result.actions).toHaveLength(1)
+    expect(result.actions[0].text).toContain('기획안')
+  })
+
+  it('헤더처럼 보여도 마감·요청이 있으면 할 일로 남긴다', () => {
+    const result = extractMeeting('다음 주 화요일까지 런칭 준비 회의', BASE)
+    expect(result.actions).toHaveLength(1)
+  })
+
   it('액션 아이템과 마감일을 뽑는다', () => {
     const result = extractMeeting(NOTES, BASE)
     expect(result.actions.length).toBeGreaterThanOrEqual(3)

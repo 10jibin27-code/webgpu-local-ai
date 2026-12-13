@@ -58,7 +58,65 @@ export function luhnCheck(digits: string): boolean {
 }
 
 /** 카드 번호로 보이지만 Luhn 검증을 통과하지 못하면 개인정보로 단정하지 않는다. */
+/**
+ * 이름 후보 판별 — '김민수 고객님', '이서연님'처럼 성+이름 뒤에 호칭이 붙은 경우만 잡는다.
+ * '선생님·사장님·부모님'처럼 직함·관계어가 이름처럼 보이는 경우를 걸러 내기 위한 목록.
+ */
+const SURNAMES =
+  '김이박최정강조윤장임한오서신권황안송류전홍고문양손배백허유남심노하곽성차주우구민진지엄채원천방공현함변염여추도석설마길연위표명기반왕금옥육인맹제모탁국은편용예경봉복태목형피두감음빈동온호범좌팽승간상시갈단견당화창'
+const HONORIFIC_NAME_SOURCE = `(?<![가-힣])([${SURNAMES}][가-힣]{1,2})\\s*(?:고객님|고객|님|씨)`
+const NAME_ROLE_WORDS = [
+  '주인',
+  '동료',
+  '동생',
+  '가족',
+  '인사',
+  '고객',
+  '손님',
+  '선생',
+  '사장',
+  '대표',
+  '부모',
+  '어머',
+  '아버',
+  '여러',
+  '모두',
+  '직원',
+  '기사',
+  '학생',
+  '회원',
+  '팀장',
+  '과장',
+  '차장',
+  '부장',
+  '사원',
+  '사모',
+  '장관',
+  '의원',
+  '대리',
+  '실장',
+  '원장',
+  '교수',
+  '박사',
+  '아이',
+  '어른',
+]
+
+/** 호칭 앞부분이 사람 이름인지 확인한다. 직함·관계어면 이름으로 보지 않는다. */
+export function looksLikeName(value: string): boolean {
+  const name = value.replace(/\s*(?:고객님|고객|님|씨)$/, '').trim()
+  if (name.length < 2 || name.length > 3) return false
+  return !NAME_ROLE_WORDS.some((word) => name.startsWith(word))
+}
+
 const MATCHERS: Matcher[] = [
+  {
+    type: 'name-honorific',
+    label: '이름',
+    severity: 'medium',
+    source: HONORIFIC_NAME_SOURCE,
+    validate: looksLikeName,
+  },
   {
     type: 'resident-id',
     label: '주민등록번호',
@@ -266,6 +324,9 @@ export function maskPii(input: string, options: { level?: MaskLevel; style?: Mas
 
 /** 마스킹 결과를 채팅에 보여 줄 한국어 보고서로 만든다. */
 export function describeMask(result: MaskResult): string {
+  const nameNotice =
+    '> 이름은 `이름: 홍길동`처럼 라벨이 붙은 경우와 `홍길동 고객님·님`처럼 호칭이 붙은 경우만 가립니다. 라벨 없이 문장에 섞인 이름은 직접 확인하세요.'
+
   if (result.total === 0) {
     return [
       '**개인정보로 의심되는 값을 찾지 못했어요.**',
@@ -278,6 +339,8 @@ export function describeMask(result: MaskResult): string {
       ]),
       '',
       '찾은 항목이 없어도 원문을 그대로 붙여 넣기 전에 눈으로 한 번 훑어 주세요.',
+      '',
+      nameNotice,
     ].join('\n')
   }
 
@@ -295,6 +358,8 @@ export function describeMask(result: MaskResult): string {
   return [
     `**${result.total}건을 찾아 가렸어요.** 안전 점수 ${result.score}/100`,
     '',
+    nameNotice,
+    '',
     ...list,
     '',
     verdict,
@@ -302,7 +367,7 @@ export function describeMask(result: MaskResult): string {
     '---',
     result.masked,
     '',
-    '> 규칙 기반이라 형식이 정확한 값만 잡습니다. 이름·얼굴·첨부파일은 직접 확인하세요.',
+    '> 규칙 기반이라 형식이 정확한 값만 잡습니다. 얼굴·첨부파일은 직접 확인하세요.',
   ].join('\n')
 }
 

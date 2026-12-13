@@ -40,8 +40,35 @@ describe('maskPii', () => {
   })
 
   it('라벨이 붙은 이름만 기본 모드에서 가린다', () => {
-    const result = maskPii('담당자: 이서연 님')
+    const result = maskPii('담당자: 이서연')
     expect(result.masked).toContain('담당자: [이름(라벨 붙은)]')
+  })
+
+  it('호칭이 붙은 이름도 가린다 — 김민수 고객님', () => {
+    const result = maskPii('김민수 고객님 연락처입니다.')
+    expect(result.masked).toContain('[이름]')
+    expect(result.masked).not.toContain('김민수')
+    expect(result.findings.some((finding) => finding.type === 'name-honorific')).toBe(true)
+  })
+
+  it('호칭이 붙은 이름을 라벨 이름과 함께 잡고 호칭까지 지운다', () => {
+    const result = maskPii('담당자: 이서연 님')
+    expect(result.masked).toBe('담당자: [이름]')
+  })
+
+  it('직함·관계어는 이름으로 오인하지 않는다', () => {
+    for (const input of ['선생님 감사합니다', '사장님 부탁드립니다', '부모님께 전달드립니다', '동료님께 공유합니다']) {
+      const result = maskPii(input)
+      expect(result.findings.some((finding) => finding.type === 'name-honorific')).toBe(false)
+    }
+  })
+
+  it('결과 상단에 이름 가리기 범위를 한 줄로 알린다', () => {
+    const report = describeMask(maskPii('담당자: 이서연'))
+    expect(report).toContain('라벨이 붙은 경우')
+    expect(report).toContain('직접 확인하세요')
+    const empty = describeMask(maskPii('오늘 회의는 3시입니다.'))
+    expect(empty).toContain('라벨이 붙은 경우')
   })
 
   it('부분 가리기 모드는 끝 4자리를 남긴다', () => {

@@ -6,7 +6,7 @@
 - 예정 도메인: `https://localai.trendtopichub.com`
 - 스택: Vite 7 + React 19 + TypeScript 5.9 + Tailwind CSS v4
 - AI 실행: **transformers.js v4.3** + ONNX Runtime Web **WebGPU**(없으면 CPU/WASM 옵트인)
-- 모델: Qwen2.5 Instruct 0.5B(q4f16, 483MB) / 1.5B(q4f16, 1.22GB), Apache-2.0
+- 모델: Qwen2.5 Instruct 0.5B(q4f16, 가중치 483MB · 내려받기 490MB) / 1.5B(q4f16, 가중치 1.22GB · 내려받기 1.23GB), Apache-2.0
 - 모델 다운로드 전에도 **0MB 규칙 엔진**으로 개인정보 가리기·요약·답장·SQL 점검·회의록 정리 사용
 
 ## 핵심 설계
@@ -16,7 +16,7 @@
 | 첫 화면 즉시 가치 | 규칙 엔진 5종이 다운로드 0MB로 즉시 동작. 예시 문장이 채워진 체험 버튼 |
 | WebGPU 진단 | 어댑터명·백엔드·버퍼 한도·기기 RAM·shader-f16 배지. **VRAM은 웹 표준에 없어 ‘비공개’로 정직하게 표시** |
 | 100% 폴백 | WebGPU 없음 → 규칙 모드 / 데스크톱은 CPU(WASM) 옵트인 / 모바일은 규칙 모드만 |
-| 다운로드 관리 | 파일별 진행률 합산(%, MB), Cache API 저장, 영구 저장 요청, 캐시 삭제 |
+| 다운로드 관리 | 파일별 진행률 합산(%, MB), Cache API 저장, 영구 저장 요청, 캐시 삭제. 화면 크기 표기는 가중치+토크나이저 합계(490MB / 1.23GB)로 라디오·버튼·게이지가 동일 |
 | 네트워크 0바이트 | fetch·XHR·sendBeacon을 가로채 본문 요청을 실시간 집계. 광고/모델/내 요청 분리 표시 |
 | 한국어 비서 기능 | 개인정보 가리기, 추출 요약, 메일 다듬기, SQL·코드 점검, 회의록 액션 아이템 |
 | 기록 | 대화는 localStorage(최근 80개). Markdown/TXT 내보내기, 새 대화 |
@@ -71,8 +71,11 @@ scripts/
 
 | 카드 | HF repo | dtype | 대표 파일 | 다운로드 |
 | --- | --- | --- | --- | --- |
-| 초경량 AI | `onnx-community/Qwen2.5-0.5B-Instruct` | q4f16 (WASM은 q8) | `onnx/model_q4f16.onnx` | 483MB (WASM 512MB) |
-| 균형 AI | `onnx-community/Qwen2.5-1.5B-Instruct` | q4f16 (WASM은 q8) | `onnx/model_q4f16.onnx` | 1.22GB (WASM 1.58GB) |
+| 초경량 AI | `onnx-community/Qwen2.5-0.5B-Instruct` | q4f16 (WASM은 q8) | `onnx/model_q4f16.onnx` | 가중치 483MB · 합계 490MB (WASM 519MB) |
+| 균형 AI | `onnx-community/Qwen2.5-1.5B-Instruct` | q4f16 (WASM은 q8) | `onnx/model_q4f16.onnx` | 가중치 1.22GB · 합계 1.23GB (WASM 1.59GB) |
+
+- 크기 기준: HF 파일 메타데이터, 1MB = 1,000,000바이트. 합계 = `onnx/model_q4f16.onnx` + `tokenizer.json`(7.03MB) + 설정·생성 설정(수 KB).
+  라디오 카드·받아서 켜기 버튼·진행 게이지 전체 크기가 모두 이 합계를 쓴다(이전엔 483MB와 게이지 490MB가 어긋났음).
 
 - Qwen2.5는 공식 다국어에 한국어가 포함되고 Apache-2.0(표기 의무 없음)이라 선택.
 - Gemma-3-270m은 q4f16 WebGPU에서 깨지는 사례가 알려져 있고, Llama-3.2-1B는 한국어 공식 지원이

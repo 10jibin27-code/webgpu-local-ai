@@ -1,6 +1,13 @@
 import { useState } from 'react'
 import type { GpuReport } from '../lib/gpu'
-import { MODELS, MODEL_ORDER, formatMb, type LoadProgress, type ModelKey } from '../lib/models'
+import {
+  MODELS,
+  MODEL_ORDER,
+  downloadSizeLabel,
+  formatMb,
+  type LoadProgress,
+  type ModelKey,
+} from '../lib/models'
 import type { Settings } from '../lib/chat'
 
 interface Props {
@@ -36,11 +43,13 @@ export default function EnginePanel(props: Props) {
   const [confirmDelete, setConfirmDelete] = useState(false)
   const badge = gpuLabel(gpu)
   const cpuMode = settings.forceCpu || (!gpu.supported && (settings.allowWasm || gpu.mobile))
+  // 라디오·버튼·진행 게이지 모두 '실제 내려받기 합계'로 같은 숫자를 쓴다.
   const sizeLabel = (key: ModelKey) => {
     const spec = MODELS[key]
     if (spec.key === 'rules') return spec.short
-    return cpuMode ? `${spec.wasmSizeMb}MB` : spec.short
+    return downloadSizeLabel(spec, cpuMode)
   }
+  const loadingSpec = loading ? MODELS[loading] : null
 
   const selectDisabled = (key: ModelKey): { disabled: boolean; note?: string } => {
     if (key === 'rules') return { disabled: false }
@@ -229,7 +238,12 @@ export default function EnginePanel(props: Props) {
           {loading && progress ? (
             <div className="rounded-xl border border-lime/25 bg-lime/[0.05] px-3 py-3">
               <div className="flex items-center justify-between text-[11px] font-bold">
-                <span className="text-lime">모델 내려받는 중</span>
+                <span className="text-lime">
+                  모델 내려받는 중
+                  {loadingSpec ? (
+                    <span className="ml-1.5 font-normal text-dim">가중치 {formatMb(loadingSpec.sizeMb)}</span>
+                  ) : null}
+                </span>
                 <span className="mono text-mist">
                   {progress.percent}% · {progress.loadedMb.toFixed(0)}MB
                   {progress.totalMb > 0 ? ` / ${progress.totalMb.toFixed(0)}MB` : ''}
@@ -244,6 +258,12 @@ export default function EnginePanel(props: Props) {
               <p className="mt-2 text-[9.5px] leading-relaxed text-dim">
                 창을 닫지 마세요. 내려받는 동안에도 규칙 도구는 계속 쓸 수 있어요.
               </p>
+              <p className="mt-1.5 text-[9.5px] leading-relaxed text-dim/80">
+                오른쪽 MB는 지금까지 받은 양이고, 전체({formatMb(progress.totalMb)})에는
+                가중치 외 토크나이저·설정 파일(약 7MB)이 더해집니다. 같은 파일을 다시 세지 않고
+                파일이 새로 확인되면 전체가 늘어나 퍼센트가 잠시 내려갈 수 있어요. 1MB =
+                1,000,000바이트 기준입니다.
+              </p>
             </div>
           ) : null}
 
@@ -254,9 +274,20 @@ export default function EnginePanel(props: Props) {
           ) : null}
 
           <div className="flex items-center justify-between gap-2 text-[10px] text-dim">
-            <span>
-              저장소 {storage ? `${storage.usageMb}MB` : '—'}
-              {storage ? ` / ${formatMb(storage.quotaMb)}` : ''}
+            <span title="브라우저가 집계하는 이 사이트의 저장소 사용량입니다. 내려받는 동안에는 몇 초 늦게 반영됩니다.">
+              저장소{' '}
+              {loading ? (
+                <>
+                  {storage ? `${storage.usageMb}MB` : '집계 중…'}
+                  {storage ? ` / ${formatMb(storage.quotaMb)}` : ''}
+                  <span className="text-dim/70"> · 집계 지연</span>
+                </>
+              ) : (
+                <>
+                  {storage ? `${storage.usageMb}MB` : '—'}
+                  {storage ? ` / ${formatMb(storage.quotaMb)}` : ''}
+                </>
+              )}
             </span>
             {confirmDelete ? (
               <span className="flex items-center gap-1">
@@ -287,7 +318,8 @@ export default function EnginePanel(props: Props) {
 
           <p className="text-[9.5px] leading-relaxed text-dim/75">
             모델 파일은 huggingface.co에서 한 번만 받아 브라우저 Cache API에 저장합니다. 대화 내용은
-            어디로도 보내지 않습니다.
+            어디로도 보내지 않습니다. 저장소 숫자는 브라우저가 집계를 갱신할 때만 바뀌어, 내려받는
+            동안에는 0MB로 멈춰 보일 수 있어요(완료 후 실제 사용량으로 바뀝니다).
           </p>
         </div>
       </div>

@@ -256,7 +256,7 @@ export default function ChatPanel(props: Props) {
           <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-lime/20 bg-lime/[0.04] px-3 py-2.5">
             <p className="text-[10.5px] leading-relaxed text-mist">
               <span className="font-bold text-lime">문장까지 새로 쓰고 싶다면</span> — 로컬 AI 엔진 1회
-              설치 (483MB · Wi-Fi 권장)
+              설치 (490MB · Wi-Fi 권장)
             </p>
             <a href="#engine" className="text-[10.5px] font-bold text-lime hover:underline">
               엔진 보기 →
