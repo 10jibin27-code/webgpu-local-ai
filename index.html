@@ -124,11 +124,10 @@
     </script>
 
     <script>
-      // 광고는 실제 배포 도메인에서만 부른다. 로컬 검수에서는 요청 자체를 만들지 않는다.
+      // 광고는 실제 서비스 도메인에서만 부른다.
+      // 127.0.0.1·*.vercel.app 같은 테스트/프리뷰 트래픽이 애드센스 보고서를 오염시키지 않게 한다.
       (function () {
-        var host = location.hostname
-        var live = host === 'localai.trendtopichub.com' || host.endsWith('.vercel.app')
-        if (!live) return
+        if (!/(^|\.)trendtopichub\.com$/.test(location.hostname)) return
         var s = document.createElement('script')
         s.async = true
         s.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2988340683154911'

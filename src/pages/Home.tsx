@@ -581,6 +581,11 @@ export default function Home() {
         </div>
       </section>
 
+      {/* AD — mid */}
+      <section className="mx-auto w-full max-w-[1180px] px-4 pt-8 sm:px-6">
+        <AdSlot />
+      </section>
+
       {/* ── USES ──────────────────────────────────────────────── */}
       <section id="uses" className="mx-auto w-full max-w-[1180px] scroll-mt-20 px-4 pt-14 sm:px-6">
         <p className="label-xs">WHAT IT DOES</p>
